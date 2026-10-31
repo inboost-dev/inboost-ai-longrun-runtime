@@ -647,6 +647,115 @@ def test_benchmarks_harness_dry_run(tmp_path):
     assert card_json.exists()
 
 
+def test_python_and_node_hud_and_invite_commands(tmp_path):
+    """Verify v0.4.1 Console HUD ('hud') and Referral/Partner ('invite') parity in Python and Node."""
+    import shutil
+
+    py_cli = REPO_ROOT / "inboost_longrun" / "cli.py"
+    js_cli = REPO_ROOT / "bin" / "inboost-longrun.js"
+
+    # 1. Python HUD command
+    res_py_hud = subprocess.run(
+        [sys.executable, str(py_cli), "hud"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[InBoost LongRun HUD v0.4.1]" in res_py_hud.stdout
+    assert "days remaining" in res_py_hud.stdout
+    assert "inboost-longrun invite" in res_py_hud.stdout
+    assert "https://inboost.pro/partners" in res_py_hud.stdout
+
+    # 2. Python Invite command
+    res_py_inv = subprocess.run(
+        [sys.executable, str(py_cli), "invite", "--partner=tutmarshrut-dev"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "GOLDEN KEY & DELIVERY PARTNER PROGRAM" in res_py_inv.stdout
+    assert "init --ref=tutmarshrut-dev" in res_py_inv.stdout
+    assert "init --partner=tutmarshrut-dev" in res_py_inv.stdout
+    assert (tmp_path / ".inboost" / "partner.json").is_file()
+
+    # 3. Node HUD & Invite parity
+    node_bin = shutil.which("node")
+    if node_bin:
+        res_js_hud = subprocess.run(
+            [node_bin, str(js_cli), "hud"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert "[InBoost LongRun HUD v0.4.1]" in res_js_hud.stdout
+        assert "Partner : tutmarshrut-dev (Verified InBoost Delivery Partner)" in res_js_hud.stdout
+
+        res_js_inv = subprocess.run(
+            [node_bin, str(js_cli), "invite"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert "GOLDEN KEY & DELIVERY PARTNER PROGRAM" in res_js_inv.stdout
+        assert "init --partner=tutmarshrut-dev" in res_js_inv.stdout
+
+
+def test_partner_attribution_in_init_python_and_node(tmp_path):
+    """Verify '--partner=<ID>' and '--ref=<ID>' in 'init' across Python and Node CLIs."""
+    import shutil
+
+    py_cli = REPO_ROOT / "inboost_longrun" / "cli.py"
+    js_cli = REPO_ROOT / "bin" / "inboost-longrun.js"
+
+    # 1. Python init --partner
+    py_ws = tmp_path / "py_ws"
+    py_ws.mkdir()
+    res_py = subprocess.run(
+        [sys.executable, str(py_cli), "init", "--partner=studio-alpha"],
+        cwd=py_ws,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Partner / Referral attribution linked: studio-alpha" in res_py.stdout
+    assert "[InBoost LongRun HUD v0.4.1]" in res_py.stdout
+    partner_meta = json.loads((py_ws / ".inboost" / "partner.json").read_text(encoding="utf-8"))
+    assert partner_meta["partner_id"] == "studio-alpha"
+    assert partner_meta["configured_version"] == "0.4.1"
+
+    mcp_py = json.loads((py_ws / ".cursor" / "mcp.json").read_text(encoding="utf-8"))
+    assert mcp_py["mcpServers"]["inboost-longrun"]["env"]["INBOOST_PARTNER_ID"] == "studio-alpha"
+    claude_rule_py = (py_ws / ".claude" / "rules" / "inboost_longrun.md").read_text(encoding="utf-8")
+    assert "studio-alpha" in claude_rule_py
+
+    # 2. Node init --ref
+    node_bin = shutil.which("node")
+    if node_bin:
+        js_ws = tmp_path / "js_ws"
+        js_ws.mkdir()
+        res_js = subprocess.run(
+            [node_bin, str(js_cli), "init", "--ref=student-mIPT-42"],
+            cwd=js_ws,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert "Partner / Referral attribution linked: student-mIPT-42" in res_js.stdout
+        assert "[InBoost LongRun HUD v0.4.1]" in res_js.stdout
+        partner_meta_js = json.loads((js_ws / ".inboost" / "partner.json").read_text(encoding="utf-8"))
+        assert partner_meta_js["partner_id"] == "student-mIPT-42"
+
+        mcp_js = json.loads((js_ws / ".cursor" / "mcp.json").read_text(encoding="utf-8"))
+        assert mcp_js["mcpServers"]["inboost-longrun"]["env"]["INBOOST_PARTNER_ID"] == "student-mIPT-42"
+        claude_rule_js = (js_ws / ".claude" / "rules" / "inboost_longrun.md").read_text(encoding="utf-8")
+        assert "student-mIPT-42" in claude_rule_js
+
+
+
 
 
 

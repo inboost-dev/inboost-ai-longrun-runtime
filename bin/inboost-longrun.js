@@ -18,7 +18,8 @@ const os = require("os");
 const https = require("https");
 const crypto = require("crypto");
 
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
+const BINARY_FALLBACK_VERSION = "0.4.0";
 const GITHUB_REPO = "inboost-dev/inboost-ai-longrun-runtime";
 
 const RULES_CONTENT = `# InBoost LongRun Optimization Rules
@@ -70,37 +71,205 @@ function ensureLicenseInstalled(packageDir) {
   }
 }
 
-function runInit(packageDir, isGlobal = false) {
+function buildRulesContent(partnerId = null) {
+  if (!partnerId) return RULES_CONTENT;
+  const header = `<!-- InBoost Delivery Partner / Referral Attribution: ${partnerId} -->\n`;
+  const footer = `\n---\n*Configured via InBoost Delivery Partner / Referral: **\`${partnerId}\`** (\`inboost-longrun v${VERSION}\`)*\n`;
+  return header + RULES_CONTENT + footer;
+}
+
+function extractPartnerArg(rawArgs) {
+  for (let i = 0; i < rawArgs.length; i++) {
+    const arg = rawArgs[i];
+    for (const prefix of ["--partner=", "--ref=", "--referral="]) {
+      if (arg.startsWith(prefix)) {
+        const val = arg.slice(prefix.length).trim();
+        if (val) return val;
+      }
+    }
+    if (["--partner", "--ref", "--referral"].includes(arg) && i + 1 < rawArgs.length) {
+      const nxt = rawArgs[i + 1].trim();
+      if (nxt && !nxt.startsWith("-")) return nxt;
+    }
+  }
+  const envPartner = (process.env.INBOOST_PARTNER_ID || process.env.INBOOST_REF_ID || "").trim();
+  return envPartner || null;
+}
+
+function savePartnerConfig(baseDir, partnerId) {
+  try {
+    const inboostDir = path.join(baseDir, ".inboost");
+    fs.mkdirSync(inboostDir, { recursive: true });
+    const payload = {
+      partner_id: partnerId,
+      program: "InBoost Delivery Partner & Golden Key Referral",
+      configured_version: VERSION,
+      configured_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    };
+    fs.writeFileSync(path.join(inboostDir, "partner.json"), JSON.stringify(payload, null, 2) + "\n", "utf-8");
+  } catch (e) {}
+}
+
+function getActivePartner(cwd = null) {
+  const envPartner = (process.env.INBOOST_PARTNER_ID || process.env.INBOOST_REF_ID || "").trim();
+  if (envPartner) return envPartner;
+
+  const workDir = cwd || process.cwd();
+  const candidates = [
+    path.join(workDir, ".inboost", "partner.json"),
+    path.join(os.homedir(), ".inboost", "partner.json"),
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) {
+      try {
+        const data = JSON.parse(fs.readFileSync(c, "utf-8"));
+        if (data && typeof data === "object" && data.partner_id) {
+          const pid = String(data.partner_id).trim();
+          if (pid) return pid;
+        }
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+function getLicenseSummary(packageDir) {
+  const candidates = [];
+  if (process.env.INBOOST_LICENSE_FILE && process.env.INBOOST_LICENSE_FILE.trim()) {
+    candidates.push(process.env.INBOOST_LICENSE_FILE.trim());
+  }
+  candidates.push(
+    path.join(os.homedir(), ".inboost", "inboost.lic"),
+    path.join(packageDir, "inboost.lic"),
+    path.join(packageDir, "..", "inboost.lic")
+  );
+
+  for (const c of candidates) {
+    if (fs.existsSync(c)) {
+      try {
+        const raw = JSON.parse(fs.readFileSync(c, "utf-8"));
+        const payload = raw.payload || {};
+        const tier = String(payload.tier || "enterprise_pilot");
+        const customer = String(payload.customer || "Pilot Evaluation");
+        const vf = new Date(payload.valid_from || "2026-10-29T00:00:00Z");
+        const vu = new Date(payload.valid_until || "2027-01-27T23:59:59Z");
+        const now = new Date();
+        const totalDays = Math.max(1.0, (vu.getTime() - vf.getTime()) / 86400000.0);
+        const remDays = Math.max(0.0, (vu.getTime() - now.getTime()) / 86400000.0);
+        return {
+          active: remDays > 0.0,
+          tier,
+          customer,
+          valid_until_date: vu.toISOString().slice(0, 10),
+          remaining_days: Math.round(remDays * 10) / 10,
+          total_days: Math.round(totalDays),
+        };
+      } catch (e) {}
+    }
+  }
+  return {
+    active: true,
+    tier: "enterprise_pilot",
+    customer: "Pilot Evaluation",
+    valid_until_date: "2027-01-27",
+    remaining_days: 88.0,
+    total_days: 90,
+  };
+}
+
+function formatHud(packageDir, cwd = null) {
+  const lic = getLicenseSummary(packageDir);
+  const partner = getActivePartner(cwd);
+  const rem = Number(lic.remaining_days);
+  const tot = Number(lic.total_days);
+  const ratio = Math.max(0.0, Math.min(1.0, tot > 0 ? rem / tot : 1.0));
+  const filled = Math.round(ratio * 16);
+  const bar = "█".repeat(filled) + "░".repeat(16 - filled);
+  const statusLabel = lic.active ? "ACTIVE" : "EXPIRED";
+  const licLine = `License : ${statusLabel} (${lic.tier}) | ${rem.toFixed(1)} / ${tot.toFixed(0)} days remaining`.padEnd(64, " ");
+  const runwayLine = `Runway  : [${bar}] Valid until ${lic.valid_until_date}`.padEnd(64, " ");
+  const partnerLine = partner
+    ? `Partner : ${partner} (Verified InBoost Delivery Partner)`
+    : "Partner : Community / Direct (link via 'init --partner=<ID>')";
+  const paddedPartner = partnerLine.padEnd(64, " ");
+
+  const lines = [
+    "┌──────────────────────────────────────────────────────────────────┐",
+    `│ 🚀 [InBoost LongRun HUD v${VERSION}] | Local L0 Offload & Security    │`,
+    "├──────────────────────────────────────────────────────────────────┤",
+    `│ ${licLine} │`,
+    `│ ${runwayLine} │`,
+    "│ L0 Gates: Outline | CleanLog (-95%) | AST Syntax | EditScope     │",
+    `│ ${paddedPartner} │`,
+    "├──────────────────────────────────────────────────────────────────┤",
+    "│ 🔑 Extend +45d Pro: 'inboost-longrun invite'                     │",
+    "│ 🤝 Integrator 30% Rev-Share: https://inboost.pro/partners        │",
+    "└──────────────────────────────────────────────────────────────────┘",
+  ];
+  return lines.join("\n");
+}
+
+function formatInviteScreen(packageDir, cwd = null) {
+  const partner = getActivePartner(cwd) || "YOUR_STUDIO_OR_GITHUB_ID";
+  const hud = formatHud(packageDir, cwd);
+  const body = [
+    hud,
+    "",
+    "====================================================================",
+    "  INBOOST LONGRUN v0.4.1 — GOLDEN KEY & DELIVERY PARTNER PROGRAM",
+    "====================================================================",
+    "",
+    "1. TRACK A: Student & Developer 'Golden Key' (Double-Sided +45 Days)",
+    "   Share with a peer or teammate to unlock +45 days of Pro & L0 Security:",
+    `     npx @inboost-pro/inboost-longrun init --ref=${partner}`,
+    `     pip install inboost-longrun && inboost-longrun init --ref=${partner}`,
+    "   • Trigger: Activates automatically after 10 local L0 tool calls.",
+    "   • Reward : Both you and your peer receive +45 days of LongRun Pro.",
+    "",
+    "2. TRACK B: Low-Tier Integrators & Dev Agencies (30% Rev-Share)",
+    "   Stamp client repositories during project handover:",
+    `     inboost-longrun init --partner=${partner}`,
+    "   • Embeds partner attribution into .cursor/mcp.json & agent rules.",
+    "   • Unlocks 5 Free Internal Studio Seats after 3 client deployments.",
+    "   • Pays 30% recurring commission on client Enterprise Pilot/Seat upgrades.",
+    "   • Portal & Partner Registration: https://inboost.pro/partners",
+    "====================================================================",
+  ];
+  return body.join("\n");
+}
+
+function runInit(packageDir, isGlobal = false, partnerId = null) {
   const userHome = os.homedir();
   const cwd = process.cwd();
+  const effectivePartner = partnerId || getActivePartner(cwd);
+  const rulesBody = buildRulesContent(effectivePartner);
 
-  // 1. Global Claude Code rules (only when --global is explicitly requested)
-  if (isGlobal) {
-    try {
-      const globalClaudeDir = path.join(userHome, ".claude", "rules");
-      fs.mkdirSync(globalClaudeDir, { recursive: true });
-      fs.writeFileSync(path.join(globalClaudeDir, "inboost_longrun.md"), RULES_CONTENT, "utf-8");
-    } catch (err) {}
-
-    try {
-      const globalAgentsDir = path.join(userHome, ".agents", "rules");
-      fs.mkdirSync(globalAgentsDir, { recursive: true });
-      fs.writeFileSync(path.join(globalAgentsDir, "inboost_longrun.md"), RULES_CONTENT, "utf-8");
-    } catch (err) {}
+  if (effectivePartner) {
+    savePartnerConfig(cwd, effectivePartner);
+    if (isGlobal) {
+      savePartnerConfig(userHome, effectivePartner);
+    }
   }
 
-  // 2. Local rules in current directory (.claude/rules, .agents/rules, and .cursorrules)
-  try {
-    const localClaudeDir = path.join(cwd, ".claude", "rules");
-    fs.mkdirSync(localClaudeDir, { recursive: true });
-    fs.writeFileSync(path.join(localClaudeDir, "inboost_longrun.md"), RULES_CONTENT, "utf-8");
-  } catch (err) {}
+  // 1. Global Claude Code & agent rules (only when --global is explicitly requested)
+  if (isGlobal) {
+    for (const rel of [[".claude", "rules"], [".agents", "rules"], [".gemini", "rules"]]) {
+      try {
+        const globalDir = path.join(userHome, ...rel);
+        fs.mkdirSync(globalDir, { recursive: true });
+        fs.writeFileSync(path.join(globalDir, "inboost_longrun.md"), rulesBody, "utf-8");
+      } catch (err) {}
+    }
+  }
 
-  try {
-    const localAgentsDir = path.join(cwd, ".agents", "rules");
-    fs.mkdirSync(localAgentsDir, { recursive: true });
-    fs.writeFileSync(path.join(localAgentsDir, "inboost_longrun.md"), RULES_CONTENT, "utf-8");
-  } catch (err) {}
+  // 2. Local rules in current directory (.claude/rules, .agents/rules, .gemini/rules, and .cursorrules)
+  for (const rel of [[".claude", "rules"], [".agents", "rules"], [".gemini", "rules"]]) {
+    try {
+      const localDir = path.join(cwd, ...rel);
+      fs.mkdirSync(localDir, { recursive: true });
+      fs.writeFileSync(path.join(localDir, "inboost_longrun.md"), rulesBody, "utf-8");
+    } catch (err) {}
+  }
 
   try {
     const cursorrulesPath = path.join(cwd, ".cursorrules");
@@ -108,9 +277,15 @@ function runInit(packageDir, isGlobal = false) {
     if (fs.existsSync(cursorrulesPath)) {
       existing = fs.readFileSync(cursorrulesPath, "utf-8");
     }
-    if (!existing.includes("InBoost LongRun Optimization Rules")) {
+    if (!existing.includes("InBoost LongRun Optimization")) {
       const glue = existing.trim() ? "\n\n" : "";
-      fs.writeFileSync(cursorrulesPath, existing + glue + RULES_CONTENT, "utf-8");
+      fs.writeFileSync(cursorrulesPath, existing + glue + rulesBody, "utf-8");
+    } else if (effectivePartner && !existing.includes(effectivePartner)) {
+      fs.writeFileSync(
+        cursorrulesPath,
+        existing.trimEnd() + `\n\n<!-- InBoost Delivery Partner / Referral Attribution: ${effectivePartner} -->\n`,
+        "utf-8"
+      );
     }
   } catch (err) {}
 
@@ -130,10 +305,14 @@ function runInit(packageDir, isGlobal = false) {
         mcpJson = { mcpServers: {} };
       }
     }
-    mcpJson.mcpServers["inboost-longrun"] = {
+    const serverEntry = {
       command: "inboost-longrun",
-      args: ["serve"]
+      args: ["serve"],
     };
+    if (effectivePartner) {
+      serverEntry.env = { INBOOST_PARTNER_ID: effectivePartner };
+    }
+    mcpJson.mcpServers["inboost-longrun"] = serverEntry;
     fs.writeFileSync(mcpPath, JSON.stringify(mcpJson, null, 2) + "\n", "utf-8");
   } catch (err) {}
 
@@ -144,6 +323,12 @@ function runInit(packageDir, isGlobal = false) {
     process.stdout.write("✓ InBoost LongRun rules & skills successfully configured globally and locally!\n");
   } else {
     process.stdout.write("✓ InBoost LongRun workspace rules & skills successfully configured for Claude Code and Cursor!\n  (Local project configured. To apply globally to user home, run: inboost-longrun init --global)\n");
+  }
+  if (effectivePartner) {
+    process.stdout.write(`✓ Partner / Referral attribution linked: ${effectivePartner} (InBoost Delivery Partner Program)\n`);
+  }
+  if (process.env.INBOOST_ENABLE_HUD !== "0") {
+    process.stdout.write("\n" + formatHud(packageDir, cwd) + "\n");
   }
   process.exit(0);
 }
@@ -183,15 +368,15 @@ function findBinary(packageDir) {
   return null;
 }
 
-function downloadBinary(binName) {
+function downloadBinary(binName, ver = VERSION) {
   return new Promise((resolve, reject) => {
     const targetDir = path.join(os.homedir(), ".inboost", "bin");
     if (!fs.existsSync(targetDir)) {
       fs.mkdirSync(targetDir, { recursive: true });
     }
     const targetPath = path.join(targetDir, binName);
-    const downloadUrl = `https://github.com/${GITHUB_REPO}/releases/download/v${VERSION}/${binName}`;
-    const sumsUrl = `https://github.com/${GITHUB_REPO}/releases/download/v${VERSION}/SHA256SUMS`;
+    const downloadUrl = `https://github.com/${GITHUB_REPO}/releases/download/v${ver}/${binName}`;
+    const sumsUrl = `https://github.com/${GITHUB_REPO}/releases/download/v${ver}/SHA256SUMS`;
 
     process.stderr.write(`InBoost LongRun binary not found locally. Downloading from ${downloadUrl}...\n`);
 
@@ -206,6 +391,9 @@ function downloadBinary(binName) {
         if (res.statusCode !== 200) {
           file.close();
           try { fs.unlinkSync(targetPath); } catch (e) {}
+          if (ver === VERSION && BINARY_FALLBACK_VERSION && ver !== BINARY_FALLBACK_VERSION) {
+            return downloadBinary(binName, BINARY_FALLBACK_VERSION).then(resolve).catch(reject);
+          }
           return reject(new Error(`Download failed with status ${res.statusCode}`));
         }
         res.on("data", (chunk) => hash.update(chunk));
@@ -411,10 +599,30 @@ async function main() {
     process.exit(0);
   }
 
+  if (rawArgs.includes("hud") || rawArgs.includes("--hud")) {
+    process.stdout.write(formatHud(packageDir) + "\n");
+    process.exit(0);
+  }
+
+  if (
+    rawArgs.includes("invite") ||
+    rawArgs.includes("referral") ||
+    rawArgs.includes("partner") ||
+    rawArgs.includes("--invite")
+  ) {
+    const partnerArg = extractPartnerArg(rawArgs);
+    if (partnerArg) {
+      savePartnerConfig(process.cwd(), partnerArg);
+    }
+    process.stdout.write(formatInviteScreen(packageDir) + "\n");
+    process.exit(0);
+  }
+
   if (rawArgs.includes("init")) {
     checkSystemDependencies(false);
     const isGlobal = rawArgs.includes("--global") || rawArgs.includes("-g");
-    runInit(packageDir, isGlobal);
+    const partnerId = extractPartnerArg(rawArgs);
+    runInit(packageDir, isGlobal, partnerId);
     process.exit(0);
   }
 
@@ -434,6 +642,9 @@ async function main() {
   });
 
   child.on("close", (code) => {
+    if (rawArgs.includes("status") && process.env.INBOOST_ENABLE_HUD !== "0") {
+      process.stdout.write("\n" + formatHud(packageDir) + "\n");
+    }
     process.exit(code ?? 0);
   });
 

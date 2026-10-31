@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "inboost-longrun"
-version = "0.4.0"
-description = "InBoost LongRun: Local context conservation, quota extension, and verification engine for AI coding agents."
+name = "inboost-ai-longrun"
+version = "0.4.1"
+description = "Local context conservation, quota extension, and verification engine for AI coding agents (alias package)."
 readme = "README.md"
 license = { text = "InBoost LongRun Evaluation License Agreement" }
 authors = [
@@ -23,11 +23,11 @@ classifiers = [
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
 ]
-urls = { Homepage = "https://inboost.pro", Repository = "https://github.com/inboost-dev/inboost-ai-longrun-runtime", Issues = "https://github.com/inboost-dev/inboost-ai-longrun-runtime/issues" }
+urls = { Homepage = "https://inboost.pro", Repository = "https://github.com/inboost-dev/inboost-ai-longrun", Issues = "https://github.com/inboost-dev/inboost-ai-longrun/issues" }
 
 [project.scripts]
-inboost-longrun = "inboost_longrun.cli:main"
 inboost-ai-longrun = "inboost_longrun.cli:main"
+inboost-longrun = "inboost_longrun.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -41,11 +41,9 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
-target-version = "0.4.0"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
 ignore = ["E501", "W291"]
-
-
 

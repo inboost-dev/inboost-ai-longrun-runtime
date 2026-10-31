@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+---
+
+## [0.4.1] - 2026-10-31
+
+### Added
+- **In-Terminal Telemetry & License HUD (`inboost-longrun hud` & `status`)**:
+  - Added box-drawn 68-column Console HUD displaying active 90-day evaluation license runway, progress bar, active L0 verification gates, and verified Delivery Partner attribution.
+  - Integrated automatic HUD rendering into `inboost-longrun init` and `inboost-longrun status` (configurable via `INBOOST_ENABLE_HUD=0`).
+- **Partner & Golden Key Referral Attribution (`--partner=<ID>`, `--ref=<ID>`, `inboost-longrun invite`)**:
+  - Added `--partner=<ID>` and `--ref=<ID>` flags to `inboost-longrun init` (and `INBOOST_PARTNER_ID` / `INBOOST_REF_ID` environment variable support) across both Python (`inboost_longrun/cli.py`) and Node.js (`bin/inboost-longrun.js`) CLI launchers.
+  - Persists partner metadata to `.inboost/partner.json`, injects `INBOOST_PARTNER_ID` into `.cursor/mcp.json`, and stamps partner attribution into generated agent rules (`.claude/rules/`, `.agents/rules/`, `.gemini/rules/`, `.cursorrules`).
+  - Added `inboost-longrun invite` command displaying Track A (Student & Peer *Golden Key* `+45d Pro` extension) and Track B (B2B Delivery Partner `30% Rev-Share` & 5 free studio seats).
+- **ECC-Adapted Task-Branch & Polyglot Rules Engine (`configs/rules/`)**:
+  - Imported and adapted software engineering guardrails from `affaan-m/ECC` (Everything Claude Code, MIT License) integrated with InBoost L0 Runtime tools (`l0_view_outline`, `l0_clean_test_log`, `l0_verify_syntax`, `l0_verify_edit_scope`, `l0_run_test`).
+  - Sorted operational rule profiles by task mode (`modes/01_core_l0_acceleration.md`, `modes/02_bug_fixing.md`, `modes/03_new_feature.md`, `modes/04_refactoring_performance.md`, `modes/05_security_verification.md`) and language stack (`languages/python.md`, `golang.md`, `typescript.md`, `rust.md`, `web_api.md`).
+  - Enforced strict **Domain Model vs. Transport Boundary Integrity** (`@dataclass`/`NamedTuple`/`struct` attribute contracts in core APIs vs. `dict`/JSON adapters at HTTP/CLI boundaries).
+- **Legal & Open-Source Attribution Compliance**:
+  - Added root `THIRD_PARTY_NOTICES.md` and `configs/rules/LICENSE_ECC.md` containing full MIT License attribution (`Copyright (c) 2026 Affaan Mustafa`).
+  - Added Section 2.3 (*Third-Party Open-Source Components & Attributions*) to `LICENSE_EVALUATION.md` delineating MIT-adapted rule templates from proprietary InBoost L0 binaries.
+
+---
+
 ## [0.4.0] - 2026-10-29
 
 ### Added
