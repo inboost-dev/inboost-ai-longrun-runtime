@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-03
+
+### Changed
+- **Legal & License Alignment**: Synchronized with democratic LongRun Evaluation License Agreement v1.1 (90-day evaluation, 30 tasks/day quota, Delaware AAA arbitration).
+- **Package Identifiers**: Declared explicit package identifiers (`@inboost-pro/inboost-longrun`, `inboost-longrun`, `inboost-ai-longrun`) in `LICENSE_EVALUATION.md` and `THIRD_PARTY_NOTICES.md`.
+- **IP Protection & Skills De-Branding**: Sanitized all managed SWE skill descriptors and directory names to neutral terms (`bugfix-surgical`, `feature-architect`, `domain-contract-guard`, `polyglot-verifier`).
+
+### Security
+- **Distribution Boundary Guard**: Added `MANIFEST.in` explicitly pruning internal benchmarks, test suites, and temporary run directories from release tarballs and wheels.
+
 ---
 
 ## [0.4.1] - 2026-10-31

@@ -1,0 +1,22 @@
+include README.md
+include LICENSE
+include LICENSE_EVALUATION.md
+include THIRD_PARTY_NOTICES.md
+include inboost.lic
+recursive-include inboost_longrun *
+recursive-include bin *
+recursive-include configs *
+
+prune benchmarks
+prune scripts
+prune demo-workspace
+prune tests
+prune .tests_old
+prune .claude
+prune .agents
+prune .cursor
+prune .gemini
+prune .knowledge
+prune dist
+prune dist_npm
+prune dist_pypi

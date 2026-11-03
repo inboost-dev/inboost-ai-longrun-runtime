@@ -1,6 +1,6 @@
 {
   "name": "@inboost-pro/inboost-longrun",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Local context conservation, quota extension, and verification engine for AI coding agents (alias package)",
   "main": "bin/inboost-longrun.js",
   "bin": {
@@ -17,7 +17,7 @@
   "scripts": {
     "start": "node bin/inboost-longrun.js serve",
     "test": "node bin/inboost-longrun.js status",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "postinstall": "node bin/inboost-longrun.js --postinstall"
   },
   "keywords": [

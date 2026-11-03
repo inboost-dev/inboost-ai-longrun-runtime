@@ -3,19 +3,20 @@
 **Version:** 1.1  
 **Effective Date:** October 29, 2026  
 **Classification:** Proprietary Evaluation License  
+**Covered Packages:** `@inboost-pro/inboost-longrun` (npm), `inboost-longrun` (PyPI), `inboost-ai-longrun` (PyPI), CLI executable `inboost-longrun`  
 
 ---
 
 ### IMPORTANT NOTICE — READ CAREFULLY BEFORE DOWNLOADING, INSTALLING, OR USING:
 This Evaluation & Pilot License Agreement ("**Agreement**") is a legally binding agreement between **InBoost Technologies / InBoost Team** ("**Licensor**", "**InBoost**") and the individual or legal entity downloading, installing, evaluating, or executing the software ("**Licensee**", "**Evaluator**", or "**You**").
 
-BY DOWNLOADING, EXTRACTING, INSTALLING, EXECUTING, REGISTERING AS AN MCP SERVER, OR OTHERWISE USING THE INBOOST AI LONGRUN SOFTWARE (INCLUDING ANY BINARIES, SCRIPTS, LIBRARIES, CRYPTOGRAPHIC LICENSE KEYS, MCP SCHEMAS, SYSTEM RULES, AND ASSOCIATED DOCUMENTATION, COLLECTIVELY THE "**SOFTWARE**"), YOU EXPRESSLY AGREE TO BE BOUND BY ALL TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE WITH ALL PROVISIONS OF THIS AGREEMENT, YOU ARE STRICTLY PROHIBITED FROM INSTALLING, ACCESSING, OR USING THE SOFTWARE, AND YOU MUST IMMEDIATELY DELETE AND DESTROY ALL COPIES IN YOUR POSSESSION.
+BY DOWNLOADING, EXTRACTING, INSTALLING, EXECUTING, REGISTERING AS AN MCP SERVER, OR OTHERWISE USING THE INBOOST AI LONGRUN SOFTWARE (INCLUDING THE NPM PACKAGE `@inboost-pro/inboost-longrun`, THE PYPI PACKAGES `inboost-longrun` AND `inboost-ai-longrun`, COMPILED NATIVE BINARIES `inboost-longrun`, SCRIPTS, LIBRARIES, CRYPTOGRAPHIC LICENSE KEYS, MCP SCHEMAS, SYSTEM RULES, AND ASSOCIATED DOCUMENTATION, COLLECTIVELY THE "**SOFTWARE**"), YOU EXPRESSLY AGREE TO BE BOUND BY ALL TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE WITH ALL PROVISIONS OF THIS AGREEMENT, YOU ARE STRICTLY PROHIBITED FROM INSTALLING, ACCESSING, OR USING THE SOFTWARE, AND YOU MUST IMMEDIATELY DELETE AND DESTROY ALL COPIES IN YOUR POSSESSION.
 
 ---
 
 ## 1. GRANT OF EVALUATION LICENSE
 
-**1.1. Limited Evaluation License.** Subject to the terms and restrictions of this Agreement, Licensor hereby grants Licensee a temporary, revocable, non-exclusive, non-transferable, non-assignable, and fully paid-up license (for the Evaluation Period only), without the right to sublicense, to install and execute the compiled binary form of the Software solely on computers owned or controlled by Licensee, strictly for the purpose of internal evaluation, feasibility testing, and integration verification with authorized AI coding assistants ("**Permitted Purpose**").
+**1.1. Limited Evaluation License.** Subject to the terms and restrictions of this Agreement, Licensor hereby grants Licensee a temporary, revocable, non-exclusive, non-transferable, non-assignable, and fully paid-up license (for the Evaluation Period only), without the right to sublicense, to install and execute the compiled binary and packaged form of the Software (including `@inboost-pro/inboost-longrun`, `inboost-longrun`, and `inboost-ai-longrun`) solely on computers owned or controlled by Licensee, strictly for the purpose of internal evaluation, feasibility testing, and integration verification with authorized AI coding assistants ("**Permitted Purpose**").
 
 **1.2. Scope Limitation.** The Software is licensed solely for the Evaluation Period defined in Section 3 and is cryptographically gated via the `inboost.lic` license envelope. No commercial production deployment, software-as-a-service (SaaS) hosting, or external unauthorized redistribution is licensed hereunder.
 
@@ -30,6 +31,8 @@ BY DOWNLOADING, EXTRACTING, INSTALLING, EXECUTING, REGISTERING AS AN MCP SERVER,
 (b) Bypass, defeat, disable, alter, or circumvent any cryptographic license checks, Ed25519 signatures, expiration dates, rate limits, or security controls of the Software;
 (c) Distribute, lease, rent, sublicense, assign, sell, host, mirror, timeshare, or transfer the Software, license keys, or credentials to any third party;
 (d) Use the Software to maliciously attack, compromise, or disrupt third-party infrastructure.
+
+**2.3. Third-Party Open-Source Components & Attributions.** Certain markdown rule templates and language-specific engineering guidelines distributed in `configs/rules/`, `.agents/rules/`, and `.claude/rules/` incorporate adaptations from open-source works licensed under the MIT License (`affaan-m/ECC`, Copyright (c) 2026 Affaan Mustafa), as set forth in `THIRD_PARTY_NOTICES.md` and `configs/rules/LICENSE_ECC.md`. Nothing in this Agreement restricts, limits, or supersedes the rights granted to Licensee under the MIT License with respect to those specific third-party open-source rule portions, while all InBoost proprietary binaries, L0 runtime engines, cryptographic keys, and proprietary modifications remain strictly governed by this Agreement.
 
 ---
 

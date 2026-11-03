@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inboost-ai-longrun"
-version = "0.4.1"
+version = "0.4.2"
 description = "Local context conservation, quota extension, and verification engine for AI coding agents (alias package)."
 readme = "README.md"
 license = { text = "InBoost LongRun Evaluation License Agreement" }
