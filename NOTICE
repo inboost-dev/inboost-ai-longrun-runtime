@@ -1,0 +1,35 @@
+# InBoost LongRun Community Edition — Notice & Component License Boundaries
+
+## 1. Component License Boundaries
+
+- **BSL 1.1 (`LICENSE`):** The `inboost-longrun` Go runtime, MCP server, CLI (`*.go`), tests, build scripts, installers, packaging manifests, GitHub Action (`action.yml`), documentation, rules files, and pre-compiled release binaries are licensed under Business Source License 1.1 (`LICENSE`), converting to the MIT License on the Change Date (`2029-12-06` for `v1.0.0`).
+- **MIT License (`skills/LICENSE`, `examples/demo/LICENSE`):** Standalone agent skill specifications under `skills/` (mirrored under `plugins/inboost-longrun/skills/`, together with their skill index manifests `.skills.json` and `skills.index.json`) and self-contained demo fixtures/scripts under `examples/demo/` are separately licensed under the MIT License (see `skills/LICENSE`, `examples/demo/LICENSE`, and `examples/demo/THIRD_PARTY_NOTICES.md`).
+- **Go Standard Library & Runtime (`GO_LICENSE`):** Pre-compiled static binaries include the Go runtime and standard library under the Go BSD-3-Clause License (`GO_LICENSE`, distributed alongside every release archive).
+
+All other files in this repository are licensed under BSL 1.1 (`LICENSE`). For commercial licensing inquiries, contact **inbound@inboost.pro**.
+
+---
+
+## 2. Change License Text (MIT License — Effective on the Change Date)
+
+```text
+Copyright (c) 2026 InBoost Technologies
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

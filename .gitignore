@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
+build/
+dist/
+dist_npm/
+dist_pypi/
+*.egg-info/
+.env
+*.lic
+tmp/
+*.tmp
+*.log
