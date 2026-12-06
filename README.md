@@ -23,7 +23,13 @@ pip install inboost-longrun
 
 Also published as `inboost-ai-longrun`.
 
-### Option 3: GitHub Releases with SHA256 verification
+### Option 3: Homebrew (macOS & Linux)
+
+```bash
+brew install inboost-dev/tap/inboost-longrun
+```
+
+### Option 4: GitHub Releases with SHA256 verification
 
 On macOS and Linux, run the installer from [the v1.0.0 release](https://github.com/inboost-dev/inboost-longrun/releases/tag/v1.0.0) or from this repository:
 
